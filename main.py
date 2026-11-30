@@ -3,6 +3,7 @@ from typing import TypedDict
 from langgraph.graph import StateGraph, START, END
 from langgraph.checkpoint.sqlite import SqliteSaver
 from tools import web_search, document_retrieval
+from llm import generate_summary
 
 
 # 1. Define the agent state
@@ -157,6 +158,9 @@ def responder(state: ResearchState):
         f"{document['content']}\n"
         f"Source: {document['source']}"
     )
+
+    # Generate AI-powered research summary
+    answer = generate_summary(state["topic"], answer)
 
     return {"answer": answer}
 

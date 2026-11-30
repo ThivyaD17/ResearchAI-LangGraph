@@ -4,6 +4,9 @@ def web_search(topic):
 
     print("[Tool 1] Searching web data...")
 
+    if "simulate error" in topic.lower():
+        raise ConnectionError("Simulated network failure")
+
     if "artificial intelligence" in topic.lower():
 
         return {

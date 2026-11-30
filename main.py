@@ -64,21 +64,44 @@ def route_decision(state: ResearchState):
     return "responder"
 
 
-# 4. Researcher node
+
+# 4. Researcher node with error handling
 def researcher(state: ResearchState):
 
     print("Researcher: Collecting information...")
 
     topic = state["topic"]
 
-    web_result = web_search(topic)
-    document_result = document_retrieval(topic)
+    # Handle web search failure
+    try:
+        web_result = web_search(topic)
+
+    except Exception as error:
+        print(f"[Error] Web search failed: {error}")
+
+        web_result = {
+            "content": "Web search is temporarily unavailable.",
+            "source": "Unavailable"
+        }
+
+    # Handle document retrieval failure
+    try:
+        document_result = document_retrieval(topic)
+
+    except Exception as error:
+        print(f"[Error] Document retrieval failed: {error}")
+
+        document_result = {
+            "content": "Document retrieval is temporarily unavailable.",
+            "source": "Unavailable"
+        }
 
     return {
         "web_result": web_result,
         "document_result": document_result,
         "previous_topic": topic
     }
+
 
 
 # 5. Responder node

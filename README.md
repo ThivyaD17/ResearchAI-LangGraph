@@ -37,3 +37,9 @@ flowchart TD
 
     G --> J[Final Answer]
 ```
+![CI](https://github.com/ThivyaD17/ResearchAI-LangGraph/actions/workflows/ci.yml/badge.svg)
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![LangGraph](https://img.shields.io/badge/LangGraph-025E73)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
+![Gemini](https://img.shields.io/badge/Gemini-Optional-4285F4)
+![Testing](https://img.shields.io/badge/Testing-Unittest-green)

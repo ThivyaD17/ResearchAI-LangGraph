@@ -1,12 +1,14 @@
 
 from typing import TypedDict
 from langgraph.graph import StateGraph, START, END
+from tools import web_search, document_retrieval
 
 
 # 1. Define the agent state
 class ResearchState(TypedDict):
     topic: str
-    research: str
+    web_result: dict
+    document_result: dict
     answer: str
 
 
@@ -27,9 +29,16 @@ def researcher(state: ResearchState):
 
     print("Researcher: Collecting information...")
 
-    research = f"Research information about {state['topic']}"
+    topic = state["topic"]
 
-    return {"research": research}
+    # Call both research tools
+    web_result = web_search(topic)
+    document_result = document_retrieval(topic)
+
+    return {
+        "web_result": web_result,
+        "document_result": document_result
+    }
 
 
 # 4. Responder node
@@ -37,7 +46,19 @@ def responder(state: ResearchState):
 
     print("Responder: Preparing the answer...")
 
-    return {"answer": state["research"]}
+    web = state["web_result"]
+    document = state["document_result"]
+
+    answer = (
+        f"Web Research:\n"
+        f"{web['content']}\n"
+        f"Source: {web['source']}\n\n"
+        f"Document Research:\n"
+        f"{document['content']}\n"
+        f"Source: {document['source']}"
+    )
+
+    return {"answer": answer}
 
 
 # 5. Create the LangGraph workflow
@@ -68,7 +89,8 @@ if __name__ == "__main__":
 
     result = agent.invoke({
         "topic": topic,
-        "research": "",
+        "web_result": {},
+        "document_result": {},
         "answer": ""
     })
 

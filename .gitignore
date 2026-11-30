@@ -1,0 +1,21 @@
+# Virtual environment
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Database files
+*.db
+*.db-wal
+*.db-shm
+
+# API keys
+.env
+
+# Testing cache
+.pytest_cache/
+
+# VS Code settings
+.vscode/

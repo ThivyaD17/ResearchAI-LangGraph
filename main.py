@@ -1,12 +1,14 @@
 
 from typing import TypedDict
 from langgraph.graph import StateGraph, START, END
+from langgraph.checkpoint.sqlite import SqliteSaver
 from tools import web_search, document_retrieval
 
 
 # 1. Define the agent state
-class ResearchState(TypedDict):
+class ResearchState(TypedDict, total=False):
     topic: str
+    previous_topic: str
     needs_research: bool
     web_result: dict
     document_result: dict
@@ -19,11 +21,24 @@ def planner(state: ResearchState):
     print("Planner: Analysing user input...")
 
     topic = state["topic"].strip()
+    normalized = topic.lower()
 
     greetings = ["hello", "hi", "hey", "good morning"]
 
-    # Decide whether research is necessary
-    if not topic or topic.lower() in greetings:
+    memory_questions = [
+        "what was my previous topic?",
+        "what was my previous topic",
+        "previous topic",
+        "what did we research?"
+    ]
+
+    # Skip research for greetings, empty input
+    # and questions about previous topics
+    if (
+        not topic
+        or normalized in greetings
+        or normalized in memory_questions
+    ):
 
         print("Decision: Research not required.")
 
@@ -40,7 +55,7 @@ def planner(state: ResearchState):
     }
 
 
-# 3. Conditional routing function
+# 3. Conditional routing
 def route_decision(state: ResearchState):
 
     if state["needs_research"]:
@@ -61,7 +76,8 @@ def researcher(state: ResearchState):
 
     return {
         "web_result": web_result,
-        "document_result": document_result
+        "document_result": document_result,
+        "previous_topic": topic
     }
 
 
@@ -70,13 +86,37 @@ def responder(state: ResearchState):
 
     print("Responder: Preparing the answer...")
 
-    # Handle inputs that do not require research
-    if not state["needs_research"]:
+    topic = state["topic"].lower()
 
-        if not state["topic"]:
+    memory_questions = [
+        "what was my previous topic?",
+        "what was my previous topic",
+        "previous topic",
+        "what did we research?"
+    ]
+
+    # Handle empty input
+    if not topic:
+        return {
+            "answer": "Please enter a valid research topic."
+        }
+
+    # Retrieve previous research topic
+    if topic in memory_questions:
+
+        previous = state.get("previous_topic")
+
+        if previous:
             return {
-                "answer": "Please enter a valid research topic."
+                "answer": f"Your previous research topic was {previous}."
             }
+
+        return {
+            "answer": "No previous research topic found."
+        }
+
+    # Handle greetings
+    if not state["needs_research"]:
 
         return {
             "answer": "Hello! How can I help with your research?"
@@ -102,17 +142,15 @@ def responder(state: ResearchState):
 workflow = StateGraph(ResearchState)
 
 
-# 7. Register the nodes
+# 7. Register nodes
 workflow.add_node("planner", planner)
 workflow.add_node("researcher", researcher)
 workflow.add_node("responder", responder)
 
 
-# 8. Connect the nodes
+# 8. Connect nodes
 workflow.add_edge(START, "planner")
 
-
-# 9. Add conditional edges
 workflow.add_conditional_edges(
     "planner",
     route_decision,
@@ -122,27 +160,48 @@ workflow.add_conditional_edges(
     }
 )
 
-
 workflow.add_edge("researcher", "responder")
 workflow.add_edge("responder", END)
 
 
-# 10. Compile the graph
-agent = workflow.compile()
+# 9. Run the agent with persistent memory
+def main():
+
+    print("\nWelcome to ResearchAI!")
+    print("Type 'exit' to close the program.\n")
+
+    # Identify the conversation thread
+    config = {
+        "configurable": {
+            "thread_id": "research_session_1"
+        }
+    }
+
+    # Store LangGraph checkpoints in SQLite
+    with SqliteSaver.from_conn_string(
+        "research_memory.db"
+    ) as memory:
+
+        agent = workflow.compile(checkpointer=memory)
+
+        # Continuous conversation
+        while True:
+
+            topic = input("\nYou: ").strip()
+
+            if topic.lower() == "exit":
+
+                print("ResearchAI: Goodbye!")
+                break
+
+            result = agent.invoke(
+                {"topic": topic},
+                config=config
+            )
+
+            print("\nResearchAI:")
+            print(result["answer"])
 
 
-# 11. Run the research assistant
 if __name__ == "__main__":
-
-    topic = input("Enter your research topic: ")
-
-    result = agent.invoke({
-        "topic": topic,
-        "needs_research": False,
-        "web_result": {},
-        "document_result": {},
-        "answer": ""
-    })
-
-    print("\nFinal Answer:")
-    print(result["answer"])
+    main()

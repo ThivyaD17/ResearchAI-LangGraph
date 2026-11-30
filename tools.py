@@ -17,7 +17,8 @@ def load_data(filename):
         return json.load(file)
 
 
-# Search for matching research information
+
+# Search and rank records using relevance scoring
 def search_data(topic, records):
 
     normalized_topic = topic.lower().strip()
@@ -27,33 +28,62 @@ def search_data(topic, records):
         "simulate error", ""
     ).strip()
 
-    # Prioritise exact topic matches
+    best_record = None
+    best_score = 0
+
+    # Evaluate every research record
     for record in records:
 
-        if normalized_topic == record["topic"].lower():
-            return {
-                "content": record["content"],
-                "source": record["source"]
-            }
+        score = 0
+        record_topic = record["topic"].lower()
 
-    # Search using keywords
-    for record in records:
+        # Exact topic match
+        if normalized_topic == record_topic:
+            score += 100
 
+        # Full topic appears in the user query
+        elif re.search(
+            r"\b" + re.escape(record_topic) + r"\b",
+            normalized_topic
+        ):
+            score += 50
+
+        # Calculate keyword relevance
         for keyword in record["keywords"]:
 
-            pattern = r"\b" + re.escape(keyword.lower()) + r"\b"
+            pattern = r"\b" + re.escape(
+                keyword.lower()
+            ) + r"\b"
 
             if re.search(pattern, normalized_topic):
-                return {
-                    "content": record["content"],
-                    "source": record["source"]
-                }
+                score += 10 * len(keyword.split())
 
-    # Handle unsupported research topics
+        # Select the highest-scoring record
+        if score > best_score:
+            best_score = score
+            best_record = record
+
+    # Return the most relevant research result
+    if best_record is not None:
+
+        print(
+            f"[Match] {best_record['topic']} "
+            f"| Relevance score: {best_score}"
+        )
+
+        return {
+            "content": best_record["content"],
+            "source": best_record["source"]
+        }
+
+    # Handle queries without matching information
+    print("[Match] No relevant information found.")
+
     return {
         "content": "No matching information found.",
         "source": "Unavailable"
     }
+
 
 
 # Tool 1: Simulated web search

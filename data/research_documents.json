@@ -1,0 +1,33 @@
+
+[
+    {
+        "topic": "Artificial Intelligence",
+        "keywords": ["artificial intelligence", "ai"],
+        "content": "AI supports automation, decision-making, healthcare and manufacturing. Challenges include privacy, bias and implementation costs.",
+        "source": "Local sample document: AI Overview"
+    },
+    {
+        "topic": "Generative AI",
+        "keywords": ["generative ai", "genai"],
+        "content": "Generative AI supports content creation, software development and business automation. Limitations include inaccurate outputs and privacy concerns.",
+        "source": "Local sample document: Generative AI Overview"
+    },
+    {
+        "topic": "Machine Learning",
+        "keywords": ["machine learning", "ml"],
+        "content": "Machine learning supports predictive analytics, classification, recommendation systems and fraud detection.",
+        "source": "Local sample document: Machine Learning Overview"
+    },
+    {
+        "topic": "Warehouse Management",
+        "keywords": ["warehouse management", "warehouse", "wms"],
+        "content": "Warehouse management systems support inventory tracking, demand forecasting and order fulfilment.",
+        "source": "Local sample document: Warehouse Management Overview"
+    },
+    {
+        "topic": "Data Science",
+        "keywords": ["data science", "data analytics"],
+        "content": "Data science involves data collection, cleaning, visualisation, statistical analysis and predictive modelling.",
+        "source": "Local sample document: Data Science Overview"
+    }
+]

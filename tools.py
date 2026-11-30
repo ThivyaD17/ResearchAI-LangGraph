@@ -1,38 +1,79 @@
 
+import json
+import re
+from pathlib import Path
+
+
+# Define the location of the research data
+DATA_DIR = Path(__file__).resolve().parent / "data"
+
+
+# Load information from a JSON file
+def load_data(filename):
+
+    file_path = DATA_DIR / filename
+
+    with open(file_path, "r", encoding="utf-8") as file:
+        return json.load(file)
+
+
+# Search for matching research information
+def search_data(topic, records):
+
+    normalized_topic = topic.lower().strip()
+
+    # Remove the error simulation command
+    normalized_topic = normalized_topic.replace(
+        "simulate error", ""
+    ).strip()
+
+    # Prioritise exact topic matches
+    for record in records:
+
+        if normalized_topic == record["topic"].lower():
+            return {
+                "content": record["content"],
+                "source": record["source"]
+            }
+
+    # Search using keywords
+    for record in records:
+
+        for keyword in record["keywords"]:
+
+            pattern = r"\b" + re.escape(keyword.lower()) + r"\b"
+
+            if re.search(pattern, normalized_topic):
+                return {
+                    "content": record["content"],
+                    "source": record["source"]
+                }
+
+    # Handle unsupported research topics
+    return {
+        "content": "No matching information found.",
+        "source": "Unavailable"
+    }
+
+
 # Tool 1: Simulated web search
 def web_search(topic):
 
-    print("[Tool 1] Searching web data...")
+    print("[Tool 1] Searching simulated web data...")
 
     if "simulate error" in topic.lower():
         raise ConnectionError("Simulated network failure")
 
-    if "artificial intelligence" in topic.lower():
+    records = load_data("web_sources.json")
 
-        return {
-            "content": "Artificial intelligence enables machines to perform tasks that normally require human intelligence.",
-            "source": "https://www.ibm.com/think/topics/artificial-intelligence"
-        }
-
-    return {
-        "content": "No matching web information found.",
-        "source": "Unavailable"
-    }
+    return search_data(topic, records)
 
 
-# Tool 2: Document retrieval
+# Tool 2: Local document retrieval
 def document_retrieval(topic):
 
-    print("[Tool 2] Retrieving documents...")
+    print("[Tool 2] Retrieving local documents...")
 
-    if "artificial intelligence" in topic.lower():
+    records = load_data("research_documents.json")
 
-        return {
-            "content": "AI is used in automation, healthcare, manufacturing and business decision-making.",
-            "source": "Local sample research collection"
-        }
-
-    return {
-        "content": "No matching document found.",
-        "source": "Unavailable"
-    }
+    return search_data(topic, records)

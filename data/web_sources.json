@@ -1,0 +1,33 @@
+
+[
+    {
+        "topic": "Artificial Intelligence",
+        "keywords": ["artificial intelligence", "ai"],
+        "content": "Artificial intelligence enables machines to perform tasks that normally require human intelligence.",
+        "source": "https://www.ibm.com/think/topics/artificial-intelligence"
+    },
+    {
+        "topic": "Generative AI",
+        "keywords": ["generative ai", "genai"],
+        "content": "Generative AI creates new content such as text, images and computer code.",
+        "source": "https://www.ibm.com/think/topics/generative-ai"
+    },
+    {
+        "topic": "Machine Learning",
+        "keywords": ["machine learning", "ml"],
+        "content": "Machine learning enables systems to learn patterns from data and improve their predictions.",
+        "source": "https://www.ibm.com/think/topics/machine-learning"
+    },
+    {
+        "topic": "Warehouse Management",
+        "keywords": ["warehouse management", "warehouse", "wms"],
+        "content": "Warehouse management systems help businesses manage inventory and warehouse operations.",
+        "source": "Local simulated web source: Warehouse Management"
+    },
+    {
+        "topic": "Data Science",
+        "keywords": ["data science", "data analytics"],
+        "content": "Data science combines statistics, programming and analytical methods to extract insights from data.",
+        "source": "https://www.ibm.com/think/topics/data-science"
+    }
+]
